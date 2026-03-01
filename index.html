@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Notes</title>
+</head>
+<body>
+  <h1>Notes</h1>
+  <input id="noteInput" type="text" placeholder="Enter note">
+  <button onclick="addNote()">Add</button>
+  <ul id="notesList"></ul>
+
+<script>
+  const URL = 'https://mbbxxkojfjmledmqpucp.supabase.co/';
+  const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1iYnh4a29qZmptbGVkbXFwdWNwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIzNzI4OTksImV4cCI6MjA4Nzk0ODg5OX0.cpesVsry-ETg8mKoWm-fzCBe50lO_0Kg_bgGjA4B0Rs';
+  const headers = {
+    'Content-Type': 'application/json',
+    'apikey': KEY,
+    'Authorization': `Bearer ${KEY}`
+  };
+
+  async function getNotes() {
+    const res = await fetch(`${URL}/rest/v1/notes?select=*`, { headers });
+    const data = await res.json();
+    const list = document.getElementById('notesList');
+    list.innerHTML = '';
+    data.forEach(note => {
+      list.innerHTML += `<li>${note.content} <button onclick="deleteNote(${note.id})">Delete</button></li>`;
+    });
+  }
+
+  async function addNote() {
+    const content = document.getElementById('noteInput').value;
+    await fetch(`${URL}/rest/v1/notes`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ content })
+    });
+    getNotes();
+  }
+
+  async function deleteNote(id) {
+    await fetch(`${URL}/rest/v1/notes?id=eq.${id}`, {
+      method: 'DELETE',
+      headers
+    });
+    getNotes();
+  }
+
+  getNotes();
+</script>
+</body>
+</html>
