@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Notes</title>
+</head>
+<body>
+  <h1>Notes</h1>
+  <input id="noteInput" type="text" placeholder="Enter note">
+  <button onclick="addNote()">Add</button>
+  <ul id="notesList"></ul>
+
+<script>
+  const URL = 'YOUR_SUPABASE_PROJECT_URL';
+  const KEY = 'YOUR_ANON_KEY';
+  const headers = {
+    'Content-Type': 'application/json',
+    'apikey': KEY,
+    'Authorization': `Bearer ${KEY}`
+  };
+
+  async function getNotes() {
+    const res = await fetch(`${URL}/rest/v1/notes?select=*`, { headers });
+    const data = await res.json();
+    const list = document.getElementById('notesList');
+    list.innerHTML = '';
+    data.forEach(note => {
+      list.innerHTML += `<li>${note.content} <button onclick="deleteNote(${note.id})">Delete</button></li>`;
+    });
+  }
+
+  async function addNote() {
+    const content = document.getElementById('noteInput').value;
+    await fetch(`${URL}/rest/v1/notes`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ content })
+    });
+    getNotes();
+  }
+
+  async function deleteNote(id) {
+    await fetch(`${URL}/rest/v1/notes?id=eq.${id}`, {
+      method: 'DELETE',
+      headers
+    });
+    getNotes();
+  }
+
+  getNotes();
+</script>
+</body>
+</html>
